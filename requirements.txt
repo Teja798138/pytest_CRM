@@ -1,0 +1,6 @@
+pytest
+requests
+pytest-allureports
+allure-python-commons
+pytest-mark
+pytest-html

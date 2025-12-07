@@ -1,0 +1,2 @@
+def device_id():
+    return "CDD29D0A6D5849DD90C97436CA10F879"
