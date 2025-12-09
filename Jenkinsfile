@@ -2,11 +2,17 @@ pipeline {
     agent any 
 
     stages {
-        stage('Checkout') {
-            steps {
-                checkout scm
-            }
-        }
+        steps {
+        checkout([
+            $class: 'GitSCM',
+            branches: [[name: 'main']],
+            userRemoteConfigs: [[
+                url: 'git@gitlab.phonepe.com:voduri.quali.con/pytest_crm.git',
+                credentialsId: 'My_Phonepe_gitEDENTIAL_ID' // <--- Replace with your ID
+            ]],
+            extensions: []
+        ])
+    }
 
         stage('Setup Environment & Install Dependencies') {
             steps {

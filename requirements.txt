@@ -1,6 +1,5 @@
 pytest
 requests
-pytest-allureports==0.9.3
 allure-python-commons
 pytest-mark
 pytest-html
