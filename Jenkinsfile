@@ -5,15 +5,7 @@ pipeline {
         // CORRECTION: The checkout steps must be inside a stage block.
         stage('Checkout') {
             steps {
-                checkout([
-                    $class: 'GitSCM',
-                    branches: [[name: 'main']],
-                    userRemoteConfigs: [[
-                        url: 'git@gitlab.phonepe.com:voduri.quali.con/pytest_crm.git',
-                        credentialsId: 'My_Phonepe_git' 
-                    ]],
-                    extensions: []
-                ])
+                checkout scm
             }
         }
 
