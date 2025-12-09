@@ -4,7 +4,7 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                git branch: 'main', url: 'https://gitlab.phonepe.com/iOS/crm_api_automation_pytest'
+                checkout scm
             }
         }
 
