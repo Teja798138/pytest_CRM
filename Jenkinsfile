@@ -2,24 +2,27 @@ pipeline {
     agent any 
 
     stages {
-        steps {
-        checkout([
-            $class: 'GitSCM',
-            branches: [[name: 'main']],
-            userRemoteConfigs: [[
-                url: 'git@gitlab.phonepe.com:voduri.quali.con/pytest_crm.git',
-                credentialsId: 'My_Phonepe_gitEDENTIAL_ID' // <--- Replace with your ID
-            ]],
-            extensions: []
-        ])
-    }
+        // CORRECTION: The checkout steps must be inside a stage block.
+        stage('Checkout') {
+            steps {
+                checkout([
+                    $class: 'GitSCM',
+                    branches: [[name: 'main']],
+                    userRemoteConfigs: [[
+                        url: 'git@gitlab.phonepe.com:voduri.quali.con/pytest_crm.git',
+                        credentialsId: 'My_Phonepe_git' 
+                    ]],
+                    extensions: []
+                ])
+            }
+        }
 
         stage('Setup Environment & Install Dependencies') {
             steps {
                 // Combine venv creation and dependency install into one shell block
-                // to manage the environment context better.
                 sh '''#!/bin/bash
                 echo "Setting up virtual environment and installing dependencies..."
+                # NOTE: For stability, use the exact python executable if known (e.g., /usr/bin/python3)
                 python3 -m venv venv
                 . venv/bin/activate
                 
@@ -32,10 +35,10 @@ pipeline {
 
         stage('Run tests') {
             steps {
-                // CRITICAL FIX: Activate the virtual environment in the same shell
-                // before running pytest so the correct pytest binary is used.
+                // Activate the virtual environment in the same shell before running pytest
                 sh '''#!/bin/bash
                 . venv/bin/activate
+                # The PYTEST_MARK variable substitution is correct for Groovy shell
                 pytest -m sanity_crm_pn --junitxml=report.xml ${PYTEST_MARK:+-m $PYTEST_MARK}
                 '''
             }
@@ -59,6 +62,5 @@ pipeline {
         failure {
             echo 'One or more tests failed.'
         }
-    } // Closes post {
-
-} // Closes pipeline {
+    } 
+}
