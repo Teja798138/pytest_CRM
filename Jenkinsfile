@@ -41,6 +41,7 @@ pipeline {
         stage('Generate Allure Report') {
             steps {
                 sh '''#!/bin/bash
+                export PATH="/opt/homebrew/bin:$PATH"
                 . venv/bin/activate
                 allure generate Reports/allure-results --clean -o Reports/allure-report
                 '''
