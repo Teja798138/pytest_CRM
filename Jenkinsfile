@@ -16,7 +16,7 @@ pipeline {
                 sh '''#!/bin/bash
                 echo "Setting up virtual environment and installing dependencies..."
                 # NOTE: For stability, use the exact python executable if known (e.g., /usr/bin/python3)
-                python3.11 -m venv venv
+                python3 -m venv venv
                 . venv/bin/activate
                 python -V
                 pip install --upgrade pip
