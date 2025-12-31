@@ -28,7 +28,7 @@ class Test_cases:
 
             time.sleep(5)  # Wait for 5 seconds before triggering the kill switch
 
-            kill_payload = Apibase_text_pn.crm_text_kill_switch_payload(
+            kill_payload = apibase.crm_text_kill_switch_payload(
                 request_id_arg= self.generate_random_requestid,
                 user_id_arg=fetch_userid,
                 device_id_arg = device_id(),
