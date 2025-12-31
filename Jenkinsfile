@@ -2,10 +2,11 @@ pipeline {
     agent any 
 
     stages {
-        // CORRECTION: The checkout steps must be inside a stage block.
         stage('Checkout') {
             steps {
+
                 checkout scm
+                
             }
         }
 
@@ -30,7 +31,9 @@ pipeline {
                 sh '''#!/bin/bash
                 . venv/bin/activate
                 # The PYTEST_MARK variable substitution is correct for Groovy shell
-                pytest -m sanity_crm_pn --junitxml=report.xml ${PYTEST_MARK:+-m $PYTEST_MARK}
+                pytest -m sanity_inbox_notification --junitxml=report.xml ${PYTEST_MARK:+-m $PYTEST_MARK}
+                pytest -m sanity_pn_notification_with_cta --junitxml=report.xml ${PYTEST_MARK:+-m $PYTEST_MARK}
+                pytest -m sanity_pn_text_notification --junitxml=report.xml ${PYTEST_MARK:+-m $PYTEST_MARK}
                 '''
             }
         }

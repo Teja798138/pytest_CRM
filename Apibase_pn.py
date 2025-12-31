@@ -4,26 +4,35 @@ import time
 from datetime import datetime, timedelta
 
 
-class Apibase:
-    one_day_ago = datetime.now() - timedelta(days=1)
-    one_day_ago_epoch = int(time.mktime(one_day_ago.timetuple()) * 1000)
-    current_epoch_milliseconds = int((datetime.now() + timedelta(minutes=5)).timestamp() * 1000)
+class Apibase_pn:
+    def __init__(self):
+        self.random_requestid = None
+        self.random_messageid = None
+        self.random_groupingkey = None
+        self.one_day_ago_epoch = None
+        self.current_epoch_milliseconds = None
+
+    def _generate_runtime_values(self):
+        self.random_requestid = f"Requeestb{random.randint(10,50)}cbcbeg"
+        self.random_messageid = f"Requeestb{random.randint(10,50)}cbdf19"
+        self.random_groupingkey = f"Requeestb{random.randint(10,50)}cdfb49"
+        self.one_day_ago = datetime.now() - timedelta(days=1)
+        self.one_day_ago_epoch = int(time.mktime(self.one_day_ago.timetuple()) * 1000)
+        self.current_epoch_milliseconds = int((datetime.now() + timedelta(minutes=5)).timestamp() * 1000)
 
 
     def crm_pn_cta_payload(self, userid_arg, device_arg):
-        
-        generate_random_requestid = f"Requeestb{random.randint(10,50)}cbcbeg"
-        generate_messageid = f"Requeestb{random.randint(10,50)}cbdf19"
-        generate_groupingkey = f"Requeestb{random.randint(10,50)}cdfb49" 
+
+        self._generate_runtime_values()
 
         payload = {
-            "requestId": generate_random_requestid,
+    "requestId": self.random_requestid,
     "entityId": userid_arg,
     "deviceId": device_arg,
     "profileId": "CONSUMER_PROMOTIONAL",
     "appMessage": {
-        "messageId": generate_messageid,
-        "groupingKey": generate_groupingkey,
+        "messageId": self.random_messageid,
+        "groupingKey": self.random_groupingkey,
         "source": {
             "type": "PHONEPE"
         },
@@ -126,84 +135,15 @@ class Apibase:
         }
     }
         }
-        return payload
+        return payload, self.random_requestid, self.random_messageid, self.random_groupingkey, self.one_day_ago_epoch, self.current_epoch_milliseconds
     
-## ----------------- CRM TEXT PN PAYLOAD ---------------##
-    def crm_text_pn_payload(self, userid_arg, device_arg):
-        generate_random_requestid = f"test-apr-14-1st{random.randint(10,50)}"
-        generate_random_messageid = f"test-apr-14-1st-msg{random.randint(30,80)}"
-        generate_random_groupingkey = f"test-apr-14-1s{random.randint(20,90)}"
 
-        payload = {
-    "requestId": generate_random_requestid,
-    "userId": userid_arg,
-    "deviceId": device_arg,
-    "profileId": "CONSUMER_PROMOTIONAL",
-    "appMessage": {
-        "version": 2,
-        "messageId": generate_random_messageid,
-        "groupingKey": generate_random_groupingkey,
-        "source": {
-            "type": "PHONEPE"
-        },
-        "data": {
-            "syncSections": [
-                {
-                    "type": "all"
-                }
-            ],
-            "placements": [
-                {
-                    "scope": "DRAWER",
-                    "template": {
-                        "templateId": "TITLE_MESSAGE_IMAGE",
-                        "templateParams": {
-                            "value": {
-                                "title": "Shruthi-apr-14-1st",
-                                "message": "test-apr-14-1st"
-                            }
-                        },
-                        "nav": {
-                            "key": "action_redirection",
-                            "params": {
-                                "action_nav": "prepaidMobile",
-                                "redirection_data": {
-                                    "type": "STATIC",
-                                    "content": "{\"data\":[]}"
-                                }
-                            }
-                        }
-                    },
-                    "deferment": {
-                        "type": "NONE",
-                        "minutes": 1
-                    }
-                }
-            ],
-            "campaignId": "testcampaign1",
-            "communicationIntent": "PROMOTIONAL",
-            "utm_source": "Push",
-            "utm_medium": "Hawkeye",
-            "utm_campaign": "testcampaign"
-        },
-        "properties": {
-            "editable": True,
-            "deletable": True,
-            "override": True,
-            "unsubscriptionSupported": False
-        },
-        "sentAt": self.one_day_ago_epoch,
-        "expiresAt": self.current_epoch_milliseconds
-    }
-}
-        return payload
-      
 ## ----------------- INBOX NOTIFICATION PAYLOAD ---------------##
     def crm_inbox_notification_payload(self, userid_arg, device_arg):
         generate_random_requestid = f"reqShrul{random.randint(101,380)}"
         generate_random_messageid = f"msgShru1{random.randint(201,480)}"
         generate_random_groupingkey = f"msgShru1{random.randint(301,680)}"
-        
+
         payload = {
     "requestId": generate_random_requestid,
     "profileId": "CONSUMER_TRANSACTIONAL",
@@ -303,4 +243,54 @@ class Apibase:
         "expiresAt": self.current_epoch_milliseconds
     }
 }
+        return payload, generate_random_groupingkey, generate_random_messageid, generate_random_requestid, self.one_day_ago_epoch, self.current_epoch_milliseconds
+    
+
+# ----------------- Kill Switch PAYLOAD ---------------#
+    def crm_kill_switch_payload(self, request_id_arg, user_id_arg, device_id_arg, message_id_arg, grouping_key_arg, sent_at_arg, expires_at_arg):
+        payload = {
+        "requestId": request_id_arg,
+        "entityId": user_id_arg,
+        "deviceId": device_id_arg,
+        "profileId": "CONSUMER_PROMOTIONAL",
+        "appMessage": {
+            "version": 2,
+            "messageId": message_id_arg,
+            "groupingKey": grouping_key_arg,
+            "source": {
+                "type": "PHONEPE"
+            },
+            "data": {
+                "syncSections": [
+                    {
+                        "type": "crm_kill_switch",
+                        "params": {
+                            "createdAt": sent_at_arg,
+                            "killSwitch": {
+                                "mode": "PERPETUAL",
+                                "killSwitchScope": {
+                                    "campaignId": "testcampaign1",
+                                    "scope": "CAMPAIGN"
+                                }
+                            }
+                        }
+                    }
+                ],
+                "placements": [],
+                "campaignId": "testcampaign1",
+                "communicationIntent": "PROMOTIONAL",
+                "utm_source": "Push",
+                "utm_medium": "Hawkeye",
+                "utm_campaign": "testcampaign"
+            },
+            "properties": {
+                "editable": True,
+                "deletable": True,
+                "override": True,
+                "unsubscriptionSupported": False
+            },
+            "sentAt": sent_at_arg,
+            "expiresAt": expires_at_arg
+        }
+    }
         return payload

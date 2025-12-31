@@ -1,65 +1,51 @@
 import pytest
-from Apibase import Apibase
+from Apibase_pn import Apibase_pn
 from Utilities.utils import device_id
 import requests
+from Utilities.readproperties import ReadConfig
+import time
 
-class Test_cases(Apibase):
-    @pytest.mark.sanity_crm_pn
-    def test_crm_pn(self, token_generation, fetch_userid):
-        try:
-            url = "http://zencast.nixy.stg-drove.phonepe.nb6/v1/communication/send/push/unicast"
-            my_device_id = device_id()
-            payload = self.crm_pn_cta_payload(
-                userid_arg = fetch_userid,
-                device_arg = my_device_id
+class Test_cases:
+    @pytest.mark.sanity_pn_notification_with_cta
+    def test_crm_pn_notification(self, token_generation, fetch_userid):
+            apibase = Apibase_pn()
+            payload, self.request_id, self.message_id, self.grouping_key, self.sent_at, self.expires_at = apibase.crm_pn_cta_payload(
+                 userid_arg=fetch_userid,
+                device_arg=device_id()
             )
+            base_url = ReadConfig.getBaseurl()
+            url = f"{base_url}/v1/communication/send/push/unicast"
             headers = {
                 "Authorization": token_generation,
                 "Content-Type": "application/json",
-                "host": "zencast.nixy.stg-drove.phonepe.nb6"
+                "host": "zencast.nixy.stg-drove.phonepe.nb6",
+                "accept": "application/json"
             }
             response = requests.post(url=url, json=payload, headers=headers)
-        except Exception as e:
-            print(f"An error occurred: {e}")
-        response_data = response.json()
-        assert response.status_code == 200
+            print(response.json())
+            assert response.status_code == 200, f"Push Notification API failed. Status: {response.status_code}"
+            print("\nPush notification successfully executed. PN should now be visible.")
 
-    @pytest.mark.sanity_crm_pn
-    def test_crm_text_pn(self, token_generation, fetch_userid):
-        try:
-            url = "http://zencast.nixy.stg-drove.phonepe.nb6/v1/communication/send/push/unicast"
-            my_device_id = device_id()
-            payload = self.crm_text_pn_payload(
-                userid_arg = fetch_userid,
-                device_arg = my_device_id
+            time.sleep(5)  # Wait for 5 seconds before triggering the kill switch
+
+            kill_payload = Apibase_pn.crm_kill_switch_payload(
+                request_id_arg= self.request_id,
+                user_id_arg=fetch_userid,
+                device_id_arg = device_id(),
+                message_id_arg=self.message_id,
+                grouping_key_arg=self.grouping_key,
+                sent_at_arg=self.sent_at,
+                expires_at_arg=self.expires_at
             )
+            base_url = ReadConfig.getBaseurl()
+            url = f"{base_url}/v1/communication/send/push/unicast"
             headers = {
                 "Authorization": token_generation,
                 "Content-Type": "application/json",
-                "host": "zencast.nixy.stg-drove.phonepe.nb6"
+                "host": "zencast.nixy.stg-drove.phonepe.nb6",
+                "accept": "application/json"
             }
-            response = requests.post(url=url, json=payload, headers=headers)
-        except Exception as e:
-            print(f"An error occurred: {e}")
-        response_data = response.json()
-        assert response.status_code == 200
-
-    @pytest.mark.sanity_crm_pn
-    def test_inbox_notification(self, token_generation, fetch_userid):
-        try:
-            url = "http://zencast.nixy.stg-drove.phonepe.nb6/v1/communication/send/pubSub/unicast"
-            my_device_id = device_id()
-            payload = self.crm_inbox_notification_payload(
-                userid_arg = fetch_userid,
-                device_arg = my_device_id
-            )
-            headers = {
-                "Authorization": token_generation,
-                "Content-Type": "application/json",
-                "host": "zencast.nixy.stg-drove.phonepe.nb6"
-            }
-            response = requests.post(url=url, json=payload, headers=headers)
-        except Exception as e:
-            print(f"An error occured: {e}")
-        response_data = response.json()
-        assert response.status_code == 200
+            response = requests.post(url=url, json=kill_payload, headers=headers)
+            print(response.json())
+            assert response.status_code == 200, f"Push Notification Kill Switch API failed. Status: {response.status_code}"
+            print("\nPush Notification Kill Switch successfully executed. PN should not be visible.")
