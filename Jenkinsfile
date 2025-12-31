@@ -31,9 +31,18 @@ pipeline {
                 sh '''#!/bin/bash
                 . venv/bin/activate
                 # The PYTEST_MARK variable substitution is correct for Groovy shell
-                pytest -m sanity_inbox_notification --junitxml=report.xml ${PYTEST_MARK:+-m $PYTEST_MARK}
-                pytest -m sanity_pn_notification_with_cta --junitxml=report.xml ${PYTEST_MARK:+-m $PYTEST_MARK}
-                pytest -m sanity_pn_text_notification --junitxml=report.xml ${PYTEST_MARK:+-m $PYTEST_MARK}
+                pytest --alluredir=Reports/allure-results -m sanity_inbox_notification --junitxml=report.xml ${PYTEST_MARK:+-m $PYTEST_MARK}
+                pytest --alluredir=Reports/allure-results -m sanity_pn_notification_with_cta --junitxml=report.xml ${PYTEST_MARK:+-m $PYTEST_MARK}
+                pytest --alluredir=Reports/allure-results -m sanity_pn_text_notification --junitxml=report.xml ${PYTEST_MARK:+-m $PYTEST_MARK}
+                '''
+            }
+        }
+
+        stage('Generate Allure Report') {
+            steps {
+                sh '''#!/bin/bash
+                . venv/bin/activate
+                allure generate Reports/allure-results --clean -o Reports/allure-report
                 '''
             }
         }
@@ -42,6 +51,7 @@ pipeline {
             steps {
                 junit 'report.xml'
                 archiveArtifacts artifacts: 'report.xml', fingerprint: true
+                archiveArtifacts artifacts: 'Reports/allure-report/**', fingerprint: true
             }
         }
     }

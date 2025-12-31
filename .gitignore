@@ -12,3 +12,4 @@ coverage.xml
 htmlcov/
 report.xml
 allure-results/
+Reports/

@@ -33,21 +33,6 @@ This project contains automated API tests for CRM Push Notifications, Text Push 
    ```bash
    pip install -r requirements.txt
    ```
-
-4. Set environment variables for credentials:
-   ```bash
-   export API_USERNAME="your_username"
-   export API_PASSWORD="your_password"
-   export PHONE_NUMBER="your_phone_number"
-   ```
-
-   Or create a `.env` file (not committed to git):
-   ```
-   API_USERNAME=your_username
-   API_PASSWORD=your_password
-   PHONE_NUMBER=your_phone_number
-   ```
-
 ## Running Tests
 
 Run all tests:
@@ -68,6 +53,13 @@ Available markers:
 Generate HTML report:
 ```bash
 pytest --html=report.html
+```
+
+Generate Allure report:
+```bash
+pytest --alluredir=Reports/allure-results
+allure generate Reports/allure-results --clean -o Reports/allure-report
+allure open Reports/allure-report  # To view the report
 ```
 
 ## Project Structure
@@ -111,7 +103,3 @@ These will be automatically injected as environment variables in the pipeline.
 ## Security Note
 
 Never commit credentials to the repository. Use environment variables or Jenkins credentials for sensitive data.
-
-## License
-
-[Add your license here, e.g., MIT]
