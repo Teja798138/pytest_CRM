@@ -13,3 +13,4 @@ htmlcov/
 report.xml
 allure-results/
 Reports/
+.env

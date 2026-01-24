@@ -1,20 +1,34 @@
 import pytest
 import requests
-from Utilities.utils import device_id
-from Utilities.readproperties import ReadConfig
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+def pytest_addoption(parser):
+    parser.addoption("--env", action="store", default="stage")
+
+@pytest.fixture(scope="session")
+def env_config(request):
+    env = request.config.getoption("--env")
+    return {
+        "base_url": os.getenv('STAGE_URL'),
+        "auth_url": os.getenv('AUTH_URL'),
+        "user_service_url": os.getenv('USER_SERVICE_URL')
+    }
 
 @pytest.fixture(scope="session", autouse=True)
-def token_generation():
-    request_url = "https://olympus-im-stage.phonepe.com/olympus/im/v1/auth/login"
+def token_generation(env_config):
+    request_url = env_config["auth_url"]
     olympys_headers = {
-        "X-CLIENT-ID": "olympusim",
+        "X-CLIENT-ID": os.getenv("AUTH_CLIENT_ID"),
         "Content-Type": "application/json",
         "accept": "application/json"
     }
     request_payload = {
         "type": "PASSWORD",
-        "username": "voduri.quali.con@phonepe.com",
-        "password": "Tejamech1@",
+        "username": os.getenv("AUTH_USER"),
+        "password": os.getenv("AUTH_PASS"),
         "ttlInfo": {
             "ttlSeconds": 86400,
             "jwtTtlSeconds": 86400
@@ -28,8 +42,8 @@ def token_generation():
         
 
 @pytest.fixture(scope="function", autouse=True)
-def fetch_userid(token_generation):
-    request_url = "http://userservice.nixy.stg-drove.phonepe.nb6/v1/lookups/phone/7981387338"
+def fetch_userid(token_generation, env_config):
+    request_url = f"{env_config["user_service_url"]}/v1/lookups/phone/7981387338"
     headers = {
         "Authorization": token_generation
     }

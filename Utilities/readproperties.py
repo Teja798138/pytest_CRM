@@ -1,17 +1,14 @@
-import json
-import pathlib
+import os
+from pathlib import Path
+from dotenv import load_dotenv
+
+env_path = Path(__file__).parent.parent / 'config.env'
+load_dotenv(dotenv_path=env_path)
 
 class ReadConfig:
-    _config_data = None
-    def _load_config():
-        if ReadConfig._config_data is None:
-            current_dir = pathlib.Path(__file__).parent
-            project_root = current_dir.parent
-            config_path = project_root / "config.json"
-            with open(config_path, 'r') as f:
-                ReadConfig._config_data = json.load(f)
-        return ReadConfig._config_data
-    
     @staticmethod
     def getBaseurl():
-        return ReadConfig._load_config().get("stage_url")
+        url = os.getenv('STAGE_URL')
+        if not url:
+            raise ValueError("No STAGE_URL found in environment variables")
+        return url
