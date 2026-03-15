@@ -9,8 +9,8 @@ def pytest_addoption(parser):
     parser.addoption("--env", action="store", default="stage")
 
 @pytest.fixture(scope="session")
-def env_config(request):
-    env = request.config.getoption("--env")
+def env_config():
+ #   env = request.config.getoption("--env")
     return {
         "base_url": os.getenv('STAGE_URL'),
         "auth_url": os.getenv('AUTH_URL'),

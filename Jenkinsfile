@@ -1,6 +1,14 @@
 pipeline {
     agent any 
-
+    environment {
+        STAGE_URL = "http://zencast.nixy.stg-drove.phonepe.nb6"
+        USER_SERVICE_URL = "http://userservice.nixy.stg-drove.phonepe.nb6"
+        AUTH_URL = "https://olympus-im-stage.phonepe.com/olympus/im/v1/auth/login"
+        AUTH_USER = "voduri.quali.con@phonepe.com"
+        AUTH_PASS = "Tejamech1@"
+        AUTH_CLIENT_ID = "olympusim"
+        TARGET_ENV = "stage"
+    }
     stages {
         stage('Checkout') {
             steps {

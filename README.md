@@ -33,6 +33,14 @@ This project contains automated API tests for CRM Push Notifications, Text Push 
    ```bash
    pip install -r requirements.txt
    ```
+
+4. Create a `.env` file with the required environment variables.
+   - You can use the provided `config.env` as a starting point:
+     ```bash
+     cp config.env .env
+     ```
+   - **Important:** Do not commit `.env` or any credentials to version control.
+
 ## Running Tests
 
 Run all tests:
@@ -40,15 +48,21 @@ Run all tests:
 pytest
 ```
 
-Run specific marker:
+Run tests for a specific marker:
 ```bash
-pytest -m sanity_pn_notification
+pytest -m sanity_pn_notification_with_cta
 ```
 
 Available markers:
-- `sanity_pn_notification`: Push Notifications with CTA
+- `sanity_pn_notification_with_cta`: Push Notifications with CTA
 - `sanity_pn_text_notification`: Text Push Notifications
 - `sanity_inbox_notification`: Inbox Notifications
+
+Run a specific marker using an environment variable (useful for CI):
+```bash
+export PYTEST_MARK=sanity_pn_text_notification
+pytest -m "$PYTEST_MARK"
+```
 
 Generate HTML report:
 ```bash
@@ -70,7 +84,7 @@ API_automation_pytest/
 ├── conftest.py               # Pytest fixtures and configuration
 ├── pytest.ini                # Pytest configuration
 ├── requirements.txt          # Python dependencies
-├── config.json               # API configuration
+├── config.env                # Example environment variables (do not commit secrets)
 ├── Jenkinsfile               # Jenkins pipeline
 ├── testcases/                # Test files
 │   ├── test_CRM_PN.py
